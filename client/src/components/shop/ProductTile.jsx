@@ -2,78 +2,80 @@ import { memo } from "react";
 import { ShoppingCart } from "lucide-react";
 import { Link } from "react-router-dom";
 import SmartImage from "@/components/common/SmartImage";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter } from "@/components/ui/card";
-import { LOW_STOCK } from "@/config";
+import { LOW_STOCK, categoryLabels } from "@/config";
+import { availableImages } from "@/lib/image";
 import { discountPercent, productPath, taka } from "@/lib/format";
 import HeartToggle from "./HeartToggle";
 
-function StockBadge({ product }) {
-  const percent = discountPercent(product);
-  const [label, color] =
-    product.totalStock <= 0 ? ["Out Of Stock", "from-red-600 to-red-700"]
-    : product.totalStock < LOW_STOCK ? [`Only ${product.totalStock} left`, "from-orange-600 to-red-600 animate-pulse"]
-    : percent ? [`${percent}% OFF`, "from-green-600 to-emerald-600"]
-    : [];
-  if (!label) return null;
-  return <Badge className={`absolute left-3 top-3 z-10 border-0 bg-gradient-to-r px-2.5 py-1 text-xs font-semibold text-white shadow-lg ${color}`}>{label}</Badge>;
-}
+const IMAGE_SIZES = "(min-width: 1024px) 300px, (min-width: 640px) 33vw, 50vw";
 
 /**
- * The title link covers the whole card, so it also works with the keyboard and "open in new tab".
+ * Product card. The title link covers the whole card, so it also works with the keyboard and
+ * "open in new tab". A second photo, when there is one, shows on hover.
  * `content-visibility` on the button stops its light while the card is off the screen.
  */
 function ProductTile({ product, isWishlisted, onToggleWish, onAddToCart, eager }) {
   const soldOut = product.totalStock <= 0;
-  const saving = product.salePrice > 0 ? product.price - product.salePrice : 0;
+  const lowStock = !soldOut && product.totalStock < LOW_STOCK;
+  const percent = discountPercent(product);
+  const [front, back] = availableImages(product.images);
+  const onSale = product.salePrice > 0;
 
   return (
-    <Card className="group relative flex h-full w-full flex-col overflow-hidden border border-gray-100 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-purple-200 hover:shadow-2xl">
+    <article className="group relative flex h-full w-full flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white transition-[box-shadow,border-color] duration-300 hover:border-gray-300 hover:shadow-[0_12px_28px_-16px_rgb(15_17_17/0.35)]">
       <div className="absolute right-2 top-2 z-20">
         <HeartToggle isActive={isWishlisted} onClick={() => onToggleWish(product)} />
       </div>
 
-      <div className="relative h-36 w-full overflow-hidden bg-gradient-to-br from-gray-50 to-gray-100 sm:h-44 md:h-48">
-        <SmartImage src={product.images?.[0]} alt={product.title} size="thumb" sizes="(min-width: 1024px) 300px, (min-width: 640px) 33vw, 50vw" eager={eager} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110" />
-        <StockBadge product={product} />
-        <div className="absolute inset-0 flex items-center justify-center bg-black/40 text-sm font-semibold tracking-wide text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100" aria-hidden="true">Quick View</div>
+      <div className="relative aspect-square w-full overflow-hidden bg-[#F5F5F3]">
+        <SmartImage
+          src={front}
+          alt={product.title}
+          size="medium"
+          sizes={IMAGE_SIZES}
+          eager={eager}
+          className={`absolute inset-0 h-full w-full object-contain p-2 mix-blend-multiply transition-all duration-500 sm:p-3 ${back ? "group-hover:opacity-0" : "group-hover:scale-105"} ${soldOut ? "opacity-60" : ""}`}
+        />
+        {back && (
+          <SmartImage src={back} alt="" size="medium" sizes={IMAGE_SIZES} className="absolute inset-0 h-full w-full object-contain p-2 opacity-0 mix-blend-multiply transition-opacity duration-500 group-hover:opacity-100 sm:p-3" />
+        )}
+        {percent > 0 && !soldOut && (
+          <span className="absolute left-2 top-2 z-10 rounded-md bg-[#CC0C39] px-2 py-0.5 text-[11px] font-semibold text-white sm:left-3 sm:top-3 sm:text-xs">{percent}% off</span>
+        )}
+        {soldOut && (
+          <span className="absolute left-2 top-2 z-10 rounded-md bg-ink px-2 py-0.5 text-[11px] font-semibold text-white sm:left-3 sm:top-3 sm:text-xs">Sold out</span>
+        )}
       </div>
 
-      <CardContent className="flex flex-grow flex-col space-y-2 p-2 sm:p-3">
-        <h3 className="truncate text-sm font-semibold leading-tight text-gray-900 sm:min-h-[2rem] sm:text-base">
-          <Link to={productPath(product)} title={product.title} className="after:absolute after:inset-0 after:z-10 focus-visible:outline-none focus-visible:after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ht_primary">
+      <div className="flex flex-1 flex-col px-3 pb-3 pt-2.5 sm:px-4 sm:pt-3">
+        {categoryLabels[product.category] && (
+          <p className="mb-1 text-[11px] font-medium uppercase tracking-wider text-gray-500">{categoryLabels[product.category]}</p>
+        )}
+        <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-5 text-ink sm:text-[15px]">
+          <Link to={productPath(product)} title={product.title} className="after:absolute after:inset-0 after:z-10 hover:text-ht_primary focus-visible:outline-none focus-visible:after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ht_primary">
             {product.title}
           </Link>
         </h3>
-        <div className="flex flex-wrap items-end gap-x-2 gap-y-1">
-          {product.salePrice > 0 ? (
-            <>
-              <div className="flex flex-col">
-                <span className="text-lg font-bold text-gray-900 sm:text-xl">{taka(product.salePrice)}</span>
-                <span className="text-xs text-gray-500 line-through sm:text-sm">{taka(product.price)}</span>
-              </div>
-              {saving > 0 && <span className="rounded bg-green-50 px-2 py-0.5 text-xs font-semibold text-green-700">Save {taka(saving)}</span>}
-            </>
-          ) : (
-            <span className="text-lg font-bold text-gray-900 sm:text-xl">{taka(product.price)}</span>
-          )}
-        </div>
-      </CardContent>
 
-      <CardFooter className="relative z-20 p-3 pt-1 sm:p-4 sm:pt-1">
+        <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
+          <span className="text-lg font-bold tracking-tight text-ink sm:text-xl">{taka(onSale ? product.salePrice : product.price)}</span>
+          {onSale && <span className="text-xs text-gray-500 line-through sm:text-sm">{taka(product.price)}</span>}
+        </div>
+        <p className="mt-0.5 min-h-[1.25rem] text-xs font-medium">
+          {lowStock ? <span className="text-amber-700">Only {product.totalStock} left</span> : onSale ? <span className="text-green-700">You save {taka(product.price - product.salePrice)}</span> : null}
+        </p>
+
         <Button
           variant="shine"
           disabled={soldOut}
           onClick={() => onAddToCart(product)}
-          className="h-9 w-full gap-2 [content-visibility:auto] text-[11px] font-semibold sm:h-10 sm:text-sm"
+          className="relative z-20 mt-3 h-9 w-full gap-2 rounded-xl text-xs font-semibold [content-visibility:auto] sm:h-10 sm:text-sm"
         >
-          {soldOut ? "Out Of Stock" : <><ShoppingCart className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> ADD TO CART</>}
+          {soldOut ? "Sold out" : <><ShoppingCart className="h-3.5 w-3.5 sm:h-4 sm:w-4" /> Add to cart</>}
         </Button>
-      </CardFooter>
-
-      <div className="gradient-border pointer-events-none absolute inset-0 rounded-lg opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-    </Card>
+      </div>
+    </article>
   );
 }
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { CheckCircle2, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { taka } from "@/lib/format";
@@ -6,6 +6,7 @@ import { useValidateCouponMutation } from "@/services/api";
 import { errorMessage } from "@/services/baseQuery";
 
 export default function CouponBox({ coupon, saved, onChange }) {
+  const id = useId();
   const [code, setCode] = useState("");
   const [validate, { isLoading, error, reset }] = useValidateCouponMutation();
 
@@ -22,13 +23,13 @@ export default function CouponBox({ coupon, saved, onChange }) {
   };
 
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-dashed border-orange-300 bg-orange-50 p-4">
-      <label htmlFor="coupon" className="mb-3 flex items-center gap-2 text-sm font-medium text-gray-900">
-        <Tag className="h-4 w-4 text-ht_primary" /> Have a Coupon?
+    <form onSubmit={submit}>
+      <label htmlFor={id} className="mb-2 flex items-center gap-2 text-sm font-medium text-ink">
+        <Tag className="h-4 w-4 text-gray-500" /> Coupon code
       </label>
       <div className="flex gap-2">
         <input
-          id="coupon"
+          id={id}
           value={coupon ? coupon.code : code}
           readOnly={Boolean(coupon)}
           onChange={(event) => { setCode(event.target.value); if (error) reset(); }}
@@ -37,7 +38,7 @@ export default function CouponBox({ coupon, saved, onChange }) {
           autoCapitalize="characters"
           autoCorrect="off"
           spellCheck="false"
-          className="h-11 w-full min-w-0 flex-1 rounded-xl border border-orange-200 bg-white px-3 text-sm outline-none focus:border-ht_primary focus:ring-2 focus:ring-ht_primary/20"
+          className="h-11 w-full min-w-0 flex-1 rounded-xl border border-gray-300 bg-white px-3 text-base uppercase outline-none placeholder:normal-case focus:border-ink focus:ring-4 focus:ring-ink/10 sm:text-sm"
         />
         <Button type="submit" disabled={isLoading} variant={coupon ? "outline" : "navy"} className="h-11 rounded-xl px-5">
           {coupon ? "Remove" : isLoading ? "Checking" : "Apply"}

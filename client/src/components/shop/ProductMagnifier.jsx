@@ -15,11 +15,11 @@ export default function ProductMagnifier({ src, alt, zoom = 2.5 }) {
   };
 
   return (
-    <div onPointerMove={follow} onPointerLeave={() => setPosition(null)} className="relative h-[320px] w-full sm:h-[420px] lg:h-[400px] cursor-zoom-in overflow-hidden bg-slate-100">
-      <SmartImage src={src} alt={alt} size="medium" sizes="(min-width: 1024px) 440px, 100vw" eager fetchPriority="high" className="h-full w-full object-cover" />
+    <div onPointerMove={follow} onPointerLeave={() => setPosition(null)} className="relative aspect-square w-full cursor-zoom-in overflow-hidden bg-[#F5F5F3]">
+      <SmartImage src={src} alt={alt} size="medium" sizes="(min-width: 1024px) 600px, 100vw" eager fetchPriority="high" className="h-full w-full object-contain p-4 mix-blend-multiply sm:p-6" />
       {position && src && (
         <div
-          className="absolute inset-0 bg-slate-100"
+          className="absolute inset-0 bg-[#F5F5F3] bg-no-repeat"
           style={{ backgroundImage: `url("${imageUrl(src, "full")}")`, backgroundSize: `${zoom * 100}%`, backgroundPosition: position }}
         />
       )}

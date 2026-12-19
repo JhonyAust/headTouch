@@ -1,9 +1,15 @@
 import { Building2, FileText, Hash, MapPin, Phone, User } from "lucide-react";
 import IconField from "./IconField";
 
-/** `autoComplete` lets phones fill in the whole address with one tap. */
-export default function AddressFields({ form, onChange, notesLabel = "Order Notes (Optional)" }) {
-  const field = (name) => ({ name, value: form[name], onChange: (event) => onChange({ ...form, [name]: event.target.value }) });
+/** `autoComplete` lets phones fill in the whole address with one tap. `errors` maps a field name to its message. */
+export default function AddressFields({ form, onChange, errors = {}, onBlur, notesLabel = "Order Notes (Optional)" }) {
+  const field = (name) => ({
+    name,
+    value: form[name],
+    error: errors[name],
+    onBlur: () => onBlur?.(name),
+    onChange: (event) => onChange({ ...form, [name]: event.target.value }),
+  });
   return (
     <>
       <IconField icon={User} label="Full Name" required autoComplete="name" {...field("name")} />

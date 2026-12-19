@@ -5,7 +5,7 @@ import { useProductActions } from "@/hooks/useProductActions";
 import ProductTile from "./ProductTile";
 import TileSkeleton from "./TileSkeleton";
 
-const CARD = "w-[160px] shrink-0 sm:w-[200px] md:w-[280px]";
+const CARD = "w-[165px] shrink-0 sm:w-[210px] md:w-[240px]";
 
 /** A row of products that scrolls sideways, with arrow buttons on larger screens. */
 export default function ProductRow({ products, isLoading, emptyMessage }) {
@@ -49,7 +49,7 @@ export default function ProductRow({ products, isLoading, emptyMessage }) {
     <div className="group/row relative">
       {arrow("left", ChevronLeft, "Previous products")}
       {arrow("right", ChevronRight, "More products")}
-      <div ref={row} onScroll={measure} className="flex gap-5 overflow-x-auto px-1 py-2 scrollbar-hide">
+      <div ref={row} onScroll={measure} className="flex gap-3 overflow-x-auto px-1 py-2 scrollbar-hide sm:gap-5">
         {isLoading
           ? Array.from({ length: 5 }, (_, i) => <div key={i} className={CARD}><TileSkeleton /></div>)
           : products.map((product, index) => <Reveal key={product._id} from="right" delay={Math.min(index, 5) * 80} className={CARD}><ProductTile {...tileProps(product)} /></Reveal>)}

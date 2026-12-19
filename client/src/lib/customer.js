@@ -16,6 +16,16 @@ export function addressProblem(form) {
   return null;
 }
 
+const REQUIRED = { name: "Enter your full name", phone: "Enter your mobile number", address: "Enter your street address", city: "Enter your city", pincode: "Enter your post code" };
+
+/** A message for each field that is missing or wrong, for showing under the fields. */
+export function addressErrors(form) {
+  const errors = {};
+  for (const [field, message] of Object.entries(REQUIRED)) if (!form[field]?.trim()) errors[field] = message;
+  if (!errors.phone && !BD_PHONE.test(cleanPhone(form.phone))) errors.phone = "Use a BD mobile number, for example 01712345678";
+  return errors;
+}
+
 export const passwordRules = [
   { label: "At least 8 characters", test: (value) => value.length >= 8 },
   { label: "One uppercase letter", test: (value) => /[A-Z]/.test(value) },

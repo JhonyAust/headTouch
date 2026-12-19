@@ -16,26 +16,25 @@ const FIRST_PAGE = 8;
 
 /** Each section keeps its own colour: blue for new, amber for best sellers, purple for everything. */
 const TONES = {
-  blue: { bar: "from-blue-600 to-indigo-600", text: "text-blue-600", title: "from-blue-900 via-blue-600 to-indigo-600", button: "border-blue-200 hover:border-blue-400 hover:bg-blue-50", dots: "#3b82f6" },
-  amber: { bar: "from-amber-600 to-orange-600", text: "text-amber-600", title: "from-amber-900 via-amber-600 to-orange-600", button: "border-amber-200 hover:border-amber-400 hover:bg-amber-50", dots: "#f59e0b" },
-  purple: { bar: "from-purple-600 to-pink-600", text: "text-purple-600", title: "from-purple-900 via-purple-600 to-pink-600" },
+  blue: { text: "text-blue-700", chip: "bg-blue-50" },
+  amber: { text: "text-amber-700", chip: "bg-amber-50" },
+  purple: { text: "text-purple-700", chip: "bg-purple-50" },
 };
 
 function SectionTitle({ icon: Icon, eyebrow, title, link, tone }) {
   const color = TONES[tone];
   return (
-    <Reveal from="left" className="mb-6 flex items-center justify-between">
+    <Reveal from="left" className="mb-5 flex items-end justify-between gap-4 sm:mb-6">
       <div>
-        <p className={`mb-2 flex items-center gap-3 text-sm font-semibold uppercase tracking-wider ${color.text}`}>
-          <span className={`h-8 w-1 rounded-full bg-gradient-to-b ${color.bar}`} />
-          <Icon className="h-6 w-6" /> {eyebrow}
+        <p className={`mb-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold uppercase tracking-wider ${color.text} ${color.chip}`}>
+          <Icon className="h-3.5 w-3.5" /> {eyebrow}
         </p>
-        <h2 className={`inline-block bg-gradient-to-r bg-clip-text text-3xl font-bold text-transparent sm:text-4xl ${color.title}`}>{title}</h2>
+        <h2 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl">{title}</h2>
       </div>
       {link && (
-        <Button asChild variant="outline" className={`hidden gap-2 border-2 lg:inline-flex ${color.button}`}>
-          <Link to={link}>View All <ChevronRight className="h-4 w-4" /></Link>
-        </Button>
+        <Link to={link} className="group/link flex shrink-0 items-center gap-1 text-sm font-semibold text-ink hover:text-ht_primary">
+          View all <ChevronRight className="h-4 w-4 transition-transform group-hover/link:translate-x-0.5" />
+        </Link>
       )}
     </Reveal>
   );
@@ -56,27 +55,27 @@ export default function Home() {
   }, [products]);
 
   const tabs = [
-    { id: "new", label: "New Arrival", icon: Clock, color: "text-blue-400 data-[state=active]:from-blue-600 data-[state=active]:to-indigo-600", empty: "No new arrivals found." },
-    { id: "best", label: "Best Sellers", icon: Trophy, color: "text-amber-400 data-[state=active]:from-amber-600 data-[state=active]:to-orange-600", empty: "No best sellers available." },
-    { id: "discount", label: "Discount", icon: Tag, color: "text-rose-400 data-[state=active]:from-rose-600 data-[state=active]:to-pink-600", empty: "No discount products available." },
+    { id: "new", label: "New Arrival", icon: Clock, color: "[&>svg]:text-blue-600", empty: "No new arrivals found." },
+    { id: "best", label: "Best Sellers", icon: Trophy, color: "[&>svg]:text-amber-600", empty: "No best sellers available." },
+    { id: "discount", label: "Discount", icon: Tag, color: "[&>svg]:text-rose-600", empty: "No discount products available." },
   ];
   const container = "container mx-auto px-4 sm:px-6 lg:px-12";
 
   return (
-    <div className="mt-14 flex min-h-screen flex-col bg-gradient-to-br from-slate-50 via-white to-purple-50/30 sm:mt-0">
+    <div className="mt-14 flex min-h-screen flex-col bg-white sm:mt-0">
       <h1 className="sr-only">HeadTouch caps</h1>
       <HeroSlider />
 
       {isWide ? (
         <>
-          <section className="relative mt-4 bg-white py-4">
+          <section className="relative bg-white py-8">
             <div className={`${container} relative`}>
               <SectionTitle icon={Clock} eyebrow="Just Arrived" title="New Arrivals" tone="blue" link="/products?category=new" />
               <ProductRow products={rows.new} isLoading={isLoading} emptyMessage="No new arrivals available." />
             </div>
           </section>
 
-          <section className="relative bg-gradient-to-br from-blue-50/50 to-indigo-50/50 py-4">
+          <section className="relative border-y border-gray-100 bg-[#FAFAF9] py-8">
             <div className={`${container} relative`}>
               <SectionTitle icon={Trophy} eyebrow="Top Picks" title="Best Sellers" tone="amber" link="/products?category=best" />
               <ProductRow products={rows.best} isLoading={isLoading} emptyMessage="No best sellers available." />
@@ -86,12 +85,12 @@ export default function Home() {
       ) : (
         <section>
           <Tabs defaultValue="best" className="w-full">
-            <TabsList className="flex h-auto w-full rounded-none bg-gradient-to-r from-slate-800 to-slate-900 p-0 shadow-lg">
+            <TabsList className="flex h-auto w-full rounded-none border-b border-gray-200 bg-white p-0">
               {tabs.map(({ id, label, icon: Icon, color }) => (
                 <TabsTrigger
                   key={id}
                   value={id}
-                  className={`flex-1 gap-1 rounded-none px-1 py-3 text-[13px] font-semibold data-[state=active]:bg-gradient-to-r data-[state=active]:text-white ${color}`}
+                  className={`-mb-px flex-1 gap-1.5 rounded-none border-b-2 border-transparent px-1 py-3.5 text-[13px] font-semibold text-gray-500 data-[state=active]:border-ht_primary data-[state=active]:bg-transparent data-[state=active]:text-ink data-[state=active]:shadow-none ${color}`}
                 >
                   <Icon className="h-4 w-4 shrink-0" /> {label}
                 </TabsTrigger>
@@ -106,7 +105,7 @@ export default function Home() {
         </section>
       )}
 
-      <section className="bg-white py-4">
+      <section className="bg-white py-8 sm:py-10">
         <div className={container}>
           <SectionTitle icon={ShoppingBag} eyebrow="Complete Collection" title="All Products" tone="purple" />
           {isError ? (
@@ -115,13 +114,13 @@ export default function Home() {
             <ProductGrid
               products={showAll ? products : products.slice(0, FIRST_PAGE)}
               isLoading={isLoading}
-              className="grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4"
+              className="grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4"
             />
           )}
           {products.length > FIRST_PAGE && !showAll && (
-            <div className="mt-12 flex justify-center">
-              <Button onClick={() => setShowAll(true)} className="h-11 rounded-full bg-gradient-to-r from-purple-600 to-pink-600 px-8 font-semibold text-white shadow-lg transition-all duration-300 hover:scale-105 hover:from-purple-700 hover:to-pink-700 hover:shadow-xl">
-                Load More Products
+            <div className="mt-10 flex justify-center">
+              <Button onClick={() => setShowAll(true)} variant="outline" className="h-11 rounded-full border-gray-300 px-8 font-semibold text-ink hover:border-ink hover:bg-white">
+                Show all {products.length} products
               </Button>
             </div>
           )}

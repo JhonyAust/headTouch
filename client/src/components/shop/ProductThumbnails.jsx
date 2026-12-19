@@ -18,9 +18,9 @@ export default function ProductThumbnails({ images = [], title, selected, onSele
             onClick={() => onSelect(index)}
             aria-label={`Photo ${index + 1} of ${images.length}`}
             aria-current={index === selected}
-            className={`h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 transition-all duration-300 ${index === selected ? "border-ht_primary" : "border-transparent opacity-70 hover:opacity-100"}`}
+            className={`h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 bg-[#F5F5F3] transition-all duration-300 ${index === selected ? "border-ink" : "border-transparent hover:border-gray-300"}`}
           >
-            <SmartImage src={image} alt={`${title} photo ${index + 1}`} size="thumb" className="h-full w-full object-cover" />
+            <SmartImage src={image} alt={`${title} photo ${index + 1}`} size="thumb" className="h-full w-full object-contain p-1 mix-blend-multiply" />
           </button>
         ))}
       </div>
