@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 
-export const primaryButton = "bg-gradient-to-br from-ht_primary to-orange-600 text-white shadow-md shadow-orange-600/20 transition-all hover:brightness-110";
+export const primaryButton = "bg-gradient-to-br from-ht_primary to-orange-600 text-white transition-colors hover:brightness-105";
 export const navyButton = "bg-ht_secondary text-white hover:bg-ht_secondary_hover";
 
 export function PageHeader({ title, description, children }) {

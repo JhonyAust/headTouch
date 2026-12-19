@@ -104,8 +104,8 @@
     overflow: hidden;
     color: #fff;
     background-color: #ee751a;
-    box-shadow: 0 4px 6px -1px rgb(238 117 26 / 0.25), 0 2px 4px -2px rgb(238 117 26 / 0.25);
-    transition: box-shadow 0.3s;
+    box-shadow: 0 1px 2px rgb(15 17 17 / 0.12);
+    transition: background-color 0.2s;
   }
   .btn-shine::before {
     content: "";
@@ -117,8 +117,7 @@
     animation: shine 1.5s linear infinite;
   }
   .btn-shine:hover {
-    background-color: #ee751a;
-    box-shadow: 0 12px 22px -6px rgb(238 117 26 / 0.45);
+    background-color: #dd6810;
   }
   .btn-shine:disabled {
     background-color: #d1d5db;
@@ -132,22 +131,18 @@
 
   .btn-navy {
     color: #fff;
-    background-image: linear-gradient(135deg, #11224d, #23438c);
-    box-shadow: 0 8px 18px -8px rgb(17 34 77 / 0.55);
-    transition: box-shadow 0.3s, filter 0.3s;
+    background-color: #11224d;
+    box-shadow: 0 1px 2px rgb(15 17 17 / 0.12);
+    transition: background-color 0.2s;
   }
   .btn-navy:hover {
-    filter: brightness(1.15);
-    box-shadow: 0 14px 24px -8px rgb(17 34 77 / 0.6);
+    background-color: #1b3370;
   }
 
-  /* Deep navy background with a warm light from the top right */
+  /* Deep navy background, flat with a quiet diagonal shade */
   .surface-navy {
     color: #fff;
-    background:
-      radial-gradient(46rem 26rem at 88% -12%, rgb(238 117 26 / 0.42), transparent 62%),
-      radial-gradient(44rem 28rem at -6% 112%, rgb(64 108 214 / 0.4), transparent 62%),
-      linear-gradient(135deg, #0a1533, #11224d 55%, #1a3473);
+    background: linear-gradient(135deg, #0d1b3e, #11224d 60%, #162b5f);
   }
 
   /* Purple to orange outline of a product card under the mouse */

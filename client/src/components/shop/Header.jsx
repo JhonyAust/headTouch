@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { LogOut, Menu, Search, UserCog, X } from "lucide-react";
+import { LayoutDashboard, LogOut, Menu, Search, UserCog, X } from "lucide-react";
 import { FaUserCircle } from "react-icons/fa";
 import { useDispatch } from "react-redux";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -37,6 +37,12 @@ function AccountMenu({ user, trigger, onSelect, ...position }) {
       <DropdownMenuContent className="w-56" {...position}>
         <DropdownMenuLabel className="truncate">Logged in as {user.userName}</DropdownMenuLabel>
         <DropdownMenuSeparator />
+        {user.role === "admin" && (
+          <DropdownMenuItem onClick={() => { onSelect?.(); navigate("/admin/dashboard"); }}>
+            <LayoutDashboard className="mr-2 h-4 w-4" />
+            Admin Panel
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onClick={() => { onSelect?.(); navigate("/account"); }}>
           <UserCog className="mr-2 h-4 w-4" />
           My Account

@@ -143,7 +143,6 @@ export default function Dashboard() {
   return (
     <>
       <section className="surface-navy relative mb-6 overflow-hidden rounded-3xl p-5 text-white sm:p-7">
-        <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-ht_primary/30 blur-3xl" aria-hidden="true" />
         <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0">
             <p className="text-sm text-white/60">{longDate.format(new Date())}</p>

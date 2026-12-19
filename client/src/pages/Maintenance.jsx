@@ -37,7 +37,7 @@ function Countdown({ launchAt }) {
   return (
     <div className="grid max-w-md grid-cols-4 gap-2 sm:gap-3" role="timer" aria-label="Time until we open">
       {parts.map(([label, value]) => (
-        <div key={label} className="rounded-2xl bg-white/[0.07] px-2 py-3 text-center ring-1 ring-inset ring-white/15 backdrop-blur sm:py-4">
+        <div key={label} className="rounded-2xl bg-white/[0.07] px-2 py-3 text-center ring-1 ring-inset ring-white/15 sm:py-4">
           <span className="block text-2xl font-bold tabular-nums sm:text-4xl">{String(value).padStart(2, "0")}</span>
           <span className="mt-1 block text-[10px] font-medium uppercase tracking-[0.18em] text-white/55 sm:text-[11px]">{label}</span>
         </div>
@@ -66,8 +66,6 @@ export default function Maintenance({ settings }) {
 
   return (
     <div className="surface-navy relative flex min-h-dvh flex-col overflow-hidden text-white">
-      <div className="pointer-events-none absolute -right-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-ht_primary/25 blur-3xl" aria-hidden="true" />
-      <div className="pointer-events-none absolute -bottom-48 -left-32 h-[30rem] w-[30rem] rounded-full bg-blue-500/20 blur-3xl" aria-hidden="true" />
 
       <header className="relative mx-auto flex w-full max-w-6xl items-center justify-between px-5 pt-[max(1.5rem,env(safe-area-inset-top))] sm:px-8">
         <img src={logo} width="640" height="322" alt="HeadTouch" className="h-10 w-auto sm:h-12" />
@@ -99,7 +97,7 @@ export default function Maintenance({ settings }) {
           </div>
 
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a href="https://www.instagram.com/headtouchbd" target="_blank" rel="noreferrer" className="btn-shine inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-ht_primary to-orange-600 px-6 font-semibold shadow-lg shadow-orange-900/30">
+            <a href="https://www.instagram.com/headtouchbd" target="_blank" rel="noreferrer" className="btn-shine inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-ht_primary to-orange-600 px-6 font-semibold">
               <FaInstagram className="h-4 w-4" /> Get the first look
             </a>
             <a href="tel:+8801521203595" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-white/10 px-6 font-medium ring-1 ring-inset ring-white/20 transition-colors hover:bg-white/15">

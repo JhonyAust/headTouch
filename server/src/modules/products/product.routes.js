@@ -2,7 +2,7 @@ const express = require("express");
 const multer = require("multer");
 const env = require("../../config/env");
 const service = require("./product.service");
-const { storeImage } = require("../../storage/images");
+const { storeImage, BANNER_SIZES } = require("../../storage/images");
 const { cached, clearStoreCache } = require("../../core/storeCache");
 const { handle, badRequest } = require("../../core/errors");
 const { requireAdmin } = require("../../middleware/auth");
@@ -29,7 +29,8 @@ const admin = express.Router();
 admin.use(requireAdmin);
 admin.post("/upload-image", upload.single("my_file"), handle(async (req, res) => {
   if (!req.file) throw badRequest("Choose an image to upload");
-  const url = await storeImage(req.file.buffer);
+  // ?kind=banner keeps homepage banners sharp on wide screens
+  const url = await storeImage(req.file.buffer, undefined, req.query.kind === "banner" ? BANNER_SIZES : undefined);
   res.json({ success: true, result: { url, secure_url: url } });
 }));
 admin.get("/get", handle(async (_req, res) => {

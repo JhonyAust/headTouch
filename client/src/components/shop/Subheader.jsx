@@ -12,7 +12,7 @@ export default function Subheader() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <div className="bg-white border-t border-gray-200 shadow-md bg-[radial-gradient(circle_at_2px_2px,rgb(147_51_234/0.03)_1px,transparent_0)] bg-[length:30px_30px] hidden sm:flex items-center justify-between px-6 py-3 mt-16 relative z-10">
+    <div className="bg-white border-y border-gray-200 hidden sm:flex items-center justify-between px-6 py-3 mt-16 relative z-10">
       <div className="flex items-center gap-3">
         <Button variant="ghost" size="icon" onClick={() => setMenuOpen(true)} aria-label="Open menu" className="group rounded-full hover:bg-purple-50">
           <Menu className="h-5 w-5 text-purple-600 transition-transform duration-500 group-hover:rotate-180" />

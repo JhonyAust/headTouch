@@ -21,10 +21,6 @@ const TONES = {
   purple: { bar: "from-purple-600 to-pink-600", text: "text-purple-600", title: "from-purple-900 via-purple-600 to-pink-600" },
 };
 
-const Dots = ({ color }) => (
-  <div className="pointer-events-none absolute inset-0 opacity-5" style={{ backgroundImage: `radial-gradient(circle at 2px 2px, ${color} 1px, transparent 0)`, backgroundSize: "40px 40px" }} />
-);
-
 function SectionTitle({ icon: Icon, eyebrow, title, link, tone }) {
   const color = TONES[tone];
   return (
@@ -74,7 +70,6 @@ export default function Home() {
       {isWide ? (
         <>
           <section className="relative mt-4 bg-white py-4">
-            <Dots color={TONES.blue.dots} />
             <div className={`${container} relative`}>
               <SectionTitle icon={Clock} eyebrow="Just Arrived" title="New Arrivals" tone="blue" link="/products?category=new" />
               <ProductRow products={rows.new} isLoading={isLoading} emptyMessage="No new arrivals available." />
@@ -82,7 +77,6 @@ export default function Home() {
           </section>
 
           <section className="relative bg-gradient-to-br from-blue-50/50 to-indigo-50/50 py-4">
-            <Dots color={TONES.amber.dots} />
             <div className={`${container} relative`}>
               <SectionTitle icon={Trophy} eyebrow="Top Picks" title="Best Sellers" tone="amber" link="/products?category=best" />
               <ProductRow products={rows.best} isLoading={isLoading} emptyMessage="No best sellers available." />

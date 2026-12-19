@@ -12,7 +12,7 @@ const MAX_MB = 12;
  * Uploads images and reports their addresses. `onChange` is a state setter; `onBusyChange` tells the
  * form to wait while files are still on their way. With `showMain`, the first image is the cover.
  */
-export default function ImageUpload({ images, onChange, onBusyChange, showMain }) {
+export default function ImageUpload({ images, onChange, onBusyChange, showMain, kind }) {
   const id = useId();
   const [upload] = useUploadImageMutation();
   const [progress, setProgress] = useState(null);
@@ -29,7 +29,7 @@ export default function ImageUpload({ images, onChange, onBusyChange, showMain }
         continue;
       }
       try {
-        const url = await upload(file).unwrap();
+        const url = await upload(kind ? { file, kind } : file).unwrap();
         onChange((current) => [...current, url]);
       } catch (error) {
         toast({ title: `${file.name} was not uploaded`, description: errorMessage(error), variant: "destructive" });

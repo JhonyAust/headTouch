@@ -56,7 +56,7 @@ export default function BottomNav() {
         <Tab to="/products" icon={FaShoppingBag} label="Shop" color="from-blue-500 to-violet-500" text="bg-gradient-to-br from-blue-500 to-violet-500 bg-clip-text text-transparent" />
         <CartButton />
         <WishlistButton />
-        <button onClick={() => (user ? navigate("/account") : dispatch(openAuthDialog()))} className={tabClass(false)}>
+        <button onClick={() => (user ? navigate(user.role === "admin" ? "/admin/dashboard" : "/account") : dispatch(openAuthDialog()))} className={tabClass(false)}>
           <FaUser className="mb-1 text-2xl" />
           Account
         </button>

@@ -100,7 +100,7 @@ export default function AdminHeader({ onOpenMenu, onOpenJump, alerts, status, di
           <Alerts alerts={alerts} dismiss={dismiss} />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button aria-label="Account menu" className="ml-1 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-ht_primary to-orange-600 text-sm font-bold text-white shadow-md shadow-orange-600/20 outline-none ring-offset-2 focus-visible:ring-2 focus-visible:ring-ht_primary">
+              <button aria-label="Account menu" className="ml-1 flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-ht_primary to-orange-600 text-sm font-bold text-white outline-none ring-offset-2 focus-visible:ring-2 focus-visible:ring-ht_primary">
                 {(user?.userName || "A").charAt(0).toUpperCase()}
               </button>
             </DropdownMenuTrigger>

@@ -4,7 +4,6 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import PageLoader from "@/components/common/PageLoader";
 import Reveal from "@/components/common/Reveal";
 import SmartImage from "@/components/common/SmartImage";
-import StarRating from "@/components/common/StarRating";
 import ProductDetailsTabs from "@/components/shop/ProductDetailsTabs";
 import ProductMagnifier from "@/components/shop/ProductMagnifier";
 import ProductThumbnails from "@/components/shop/ProductThumbnails";
@@ -14,11 +13,9 @@ import { useCart } from "@/hooks/useCart";
 import { useProduct } from "@/hooks/useCatalog";
 import { useWishlist } from "@/hooks/useWishlist";
 import { availableImages } from "@/lib/image";
-import { discountPercent, plural, productPath, sellingPrice, taka } from "@/lib/format";
+import { discountPercent, productPath, sellingPrice, taka } from "@/lib/format";
 import { trackViewContent } from "@/lib/pixel";
-import { useGetReviewsQuery } from "@/services/api";
 
-const NO_REVIEWS = [];
 const promises = [
   { icon: Shield, text: "100% Authentic Product" },
   { icon: Package, text: "Fast Delivery Across Bangladesh" },
@@ -83,13 +80,11 @@ function ProductView({ product, allProducts, isComplete }) {
   const navigate = useNavigate();
   const { add } = useCart();
   const { has, toggle } = useWishlist();
-  const { data: reviews = NO_REVIEWS } = useGetReviewsQuery(product._id);
   const [quantity, setQuantity] = useState(1);
   const [photo, setPhoto] = useState(0);
 
   const inStock = product.totalStock > 0;
   const saving = product.salePrice > 0 ? product.price - product.salePrice : 0;
-  const average = reviews.length ? reviews.reduce((sum, review) => sum + review.reviewValue, 0) / reviews.length : 0;
   const related = useMemo(
     () => allProducts.filter((item) => item.category === product.category && item._id !== product._id).slice(0, 6),
     [allProducts, product]
@@ -135,11 +130,6 @@ function ProductView({ product, allProducts, isComplete }) {
               </p>
             )}
             <h1 className="mb-4 text-2xl font-semibold leading-snug tracking-tight text-ink md:text-[1.75rem]">{product.title}</h1>
-
-            <div className="mb-6 flex flex-wrap items-center gap-3">
-              <StarRating rating={Math.round(average)} />
-              <span className="font-medium text-gray-600">{average.toFixed(1)} ({plural(reviews.length, "review")})</span>
-            </div>
 
             <div className="mb-6 flex items-end gap-4 rounded-2xl bg-gradient-to-r from-orange-50 to-slate-50 p-5">
               {product.salePrice > 0 ? (
@@ -202,7 +192,7 @@ function ProductView({ product, allProducts, isComplete }) {
           <RelatedProducts products={related} />
         </div>
 
-        <ProductDetailsTabs product={product} reviews={reviews} isLoading={!isComplete} />
+        <ProductDetailsTabs product={product} isLoading={!isComplete} />
       </div>
     </div>
   );

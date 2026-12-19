@@ -28,7 +28,7 @@ const optimisticCart = (recipe) => async ({ userId, ...change }, { dispatch, que
 export const api = createApi({
   reducerPath: "api",
   baseQuery,
-  tagTypes: ["Session", "Product", "Banner", "Review", "Cart", "Wishlist", "Address", "Order", "AdminProduct", "AdminOrder", "AdminUser", "Coupon", "Settings"],
+  tagTypes: ["Session", "Product", "Banner", "Cart", "Wishlist", "Address", "Order", "AdminProduct", "AdminOrder", "AdminUser", "Coupon", "Settings"],
   endpoints: (build) => ({
     /* Session */
     getSession: build.query({
@@ -80,22 +80,6 @@ export const api = createApi({
       onQueryStarted: remember("settings"),
       providesTags: ["Settings"],
       keepUnusedDataFor: 1800,
-    }),
-    getReviews: build.query({
-      query: (productId) => ({ public: true, url: `/api/shop/review/${productId}` }),
-      transformResponse: data,
-    }),
-    addReview: build.mutation({
-      query: (body) => post("/api/shop/review/add", body),
-      // The edge copy may be up to 30 seconds old, so the new review is added here directly.
-      async onQueryStarted({ productId }, { dispatch, queryFulfilled }) {
-        try {
-          const { data: response } = await queryFulfilled;
-          dispatch(api.util.updateQueryData("getReviews", productId, (reviews) => [...reviews, response.data]));
-        } catch {
-          /* the error is shown by the form */
-        }
-      },
     }),
     validateCoupon: build.mutation({ query: (code) => post("/api/coupons/validate", { code }) }),
 
@@ -163,8 +147,8 @@ export const api = createApi({
 export const {
   useGetSessionQuery, useGetStoreSettingsQuery, useRegisterMutation, useLoginMutation, useGoogleLoginMutation, useLogoutMutation,
   useForgotPasswordMutation, useVerifyResetTokenQuery, useResetPasswordMutation,
-  useGetProductsQuery, useGetProductQuery, useSearchProductsQuery, useGetBannersQuery, useGetReviewsQuery,
-  useAddReviewMutation, useValidateCouponMutation, useGetCartQuery, useAddToCartMutation,
+  useGetProductsQuery, useGetProductQuery, useSearchProductsQuery, useGetBannersQuery,
+  useValidateCouponMutation, useGetCartQuery, useAddToCartMutation,
   useSetCartQuantityMutation, useRemoveFromCartMutation, useGetWishlistQuery, useToggleWishlistMutation,
   useGetAddressesQuery, useSaveAddressMutation, useDeleteAddressMutation, useCreateOrderMutation, useGetMyOrdersQuery,
 } = api;

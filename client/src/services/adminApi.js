@@ -16,10 +16,12 @@ export const adminApi = api.injectEndpoints({
       invalidatesTags: ["AdminProduct", "Product"],
     }),
     uploadImage: build.mutation({
-      query: (file) => {
+      // Pass a file, or { file, kind: "banner" } for a homepage banner (kept sharper).
+      query: (input) => {
+        const { file, kind } = input instanceof Blob ? { file: input } : input;
         const form = new FormData();
         form.append("my_file", file);
-        return send("POST", "/api/admin/products/upload-image", form);
+        return send("POST", `/api/admin/products/upload-image${kind ? `?kind=${kind}` : ""}`, form);
       },
       transformResponse: (response) => response.result.secure_url,
     }),
@@ -49,6 +51,10 @@ export const adminApi = api.injectEndpoints({
     // Read directly from the API, so a banner added a moment ago is always in the list.
     getAdminBanners: build.query({ query: () => `/api/common/feature/get?fresh=${Date.now()}`, transformResponse: data, providesTags: ["Banner"] }),
     addBanner: build.mutation({ query: (image) => send("POST", "/api/common/feature/add", { image }), invalidatesTags: ["Banner"] }),
+    setBannerPhoneImage: build.mutation({
+      query: ({ id, mobileImage }) => send("PUT", `/api/common/feature/edit/${id}`, { mobileImage }),
+      invalidatesTags: ["Banner"],
+    }),
     deleteBanner: build.mutation({ query: (id) => send("DELETE", `/api/common/feature/delete/${id}`), invalidatesTags: ["Banner"] }),
   }),
 });
@@ -57,5 +63,5 @@ export const {
   useGetAdminProductsQuery, useSaveProductMutation, useDeleteProductMutation, useUploadImageMutation,
   useGetAdminOrdersQuery, useGetAdminOrderQuery, useUpdateOrderStatusMutation, useGetUsersQuery,
   useGetCouponsQuery, useSaveCouponMutation, useDeleteCouponMutation,
-  useGetAdminBannersQuery, useAddBannerMutation, useDeleteBannerMutation, useGetAdminSettingsQuery, useSaveMaintenanceMutation,
+  useGetAdminBannersQuery, useAddBannerMutation, useDeleteBannerMutation, useSetBannerPhoneImageMutation, useGetAdminSettingsQuery, useSaveMaintenanceMutation,
 } = adminApi;

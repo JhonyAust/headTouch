@@ -28,8 +28,6 @@ const Heading = ({ color, children }) => (
 export default function Footer() {
   return (
     <footer className="relative mt-6 overflow-hidden border-t border-gray-200 bg-white px-0 pb-28 pt-8 sm:px-6 sm:pb-12">
-      <div className="pointer-events-none absolute -bottom-10 left-1/4 h-48 w-48 rounded-full bg-purple-200/20 blur-3xl" />
-      <div className="pointer-events-none absolute right-1/4 top-1/2 h-48 w-48 rounded-full bg-pink-200/20 blur-3xl" />
       <div className="container relative mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 px-2 sm:px-8 md:px-12 mb-8">
           <div>

@@ -10,6 +10,8 @@ const { badRequest } = require("../core/errors");
  * smaller ones from it. Keep in step with client/src/lib/image.js.
  */
 const SIZES = { full: 1600, medium: 800, thumb: 400 };
+// Homepage banners fill the whole width of large screens, so they keep more detail.
+const BANNER_SIZES = { full: 2560, medium: 1280, thumb: 640 };
 const FORMATS = new Set(["jpeg", "png", "webp", "avif", "gif", "heif", "tiff"]);
 
 sharp.cache(false); // keeps memory flat on small servers
@@ -22,15 +24,15 @@ async function assertImage(buffer) {
 }
 
 /** Saves all sizes and returns the public URL of the full one. `base` is the key without suffix. */
-async function storeImage(buffer, base = `uploads/${new Date().toISOString().slice(0, 7)}/${crypto.randomBytes(10).toString("hex")}`) {
+async function storeImage(buffer, base = `uploads/${new Date().toISOString().slice(0, 7)}/${crypto.randomBytes(10).toString("hex")}`, sizes = SIZES) {
   const driver = getDriver();
   await assertImage(buffer);
   const files = [];
-  for (const [name, size] of Object.entries(SIZES)) {
+  for (const [name, size] of Object.entries(sizes)) {
     const body = await sharp(buffer)
       .rotate() // applies the camera orientation, then metadata (including GPS) is dropped
       .resize({ width: size, height: size, fit: "inside", withoutEnlargement: true })
-      .webp({ quality: name === "thumb" ? 76 : 82, effort: 5, smartSubsample: true })
+      .webp({ quality: name === "thumb" ? 76 : sizes === BANNER_SIZES ? 88 : 82, effort: 5, smartSubsample: true })
       .toBuffer();
     files.push([`${base}-${name}.webp`, body]);
   }
@@ -38,4 +40,4 @@ async function storeImage(buffer, base = `uploads/${new Date().toISOString().sli
   return driver.url(`${base}-full.webp`);
 }
 
-module.exports = { storeImage, SIZES };
+module.exports = { storeImage, SIZES, BANNER_SIZES };

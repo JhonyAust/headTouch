@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { Check, ChevronDown, Info, Package, Star, Truck } from "lucide-react";
+import { Check, ChevronDown, Info, Package, Truck } from "lucide-react";
 import Reveal from "@/components/common/Reveal";
 import { shippingOptions } from "@/config";
 import { taka } from "@/lib/format";
-import ReviewSection from "./ReviewSection";
 
 const extraInfo = [
   ["Style", "Classic Bangladeshi streetwear"],
@@ -56,13 +55,12 @@ function ShippingInfo() {
 }
 
 /** Tabs on large screens and folding sections on small ones, from the same content. */
-export default function ProductDetailsTabs({ product, reviews, isLoading }) {
+export default function ProductDetailsTabs({ product, isLoading }) {
   const [tab, setTab] = useState("description");
   const [opened, setOpened] = useState({ description: true });
 
   const sections = [
     { id: "description", label: "Description", icon: Package, content: <Description product={product} isLoading={isLoading} /> },
-    { id: "reviews", label: "Reviews", icon: Star, count: reviews.length, content: <ReviewSection productId={product._id} reviews={reviews} /> },
     {
       id: "additional", label: "Additional Info", icon: Info,
       content: (

@@ -46,7 +46,7 @@ function usePageViews(location) {
 export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
   const inAdmin = location.pathname.startsWith("/admin");
   const { maintenance, isClosed } = useMaintenance();
   // Admins and password-reset links get through; everyone else sees the maintenance page.
@@ -55,9 +55,16 @@ export default function App() {
   useScrollToTop(location.pathname);
   usePageViews(location);
 
+  // An admin goes to the dashboard right after signing in. Opening the shop later (View store, a
+  // product link, a reload) stays on the shop, so admins can check it like a customer.
+  const signedInAs = useRef(undefined);
   useEffect(() => {
-    if (user?.role === "admin" && !inAdmin) navigate("/admin/dashboard", { replace: true });
-  }, [user, inAdmin, navigate]);
+    if (authLoading) return;
+    const before = signedInAs.current;
+    signedInAs.current = user?.id || null;
+    const justSignedIn = before === null && user?.role === "admin";
+    if (justSignedIn && !inAdmin) navigate("/admin/dashboard", { replace: true });
+  }, [user, authLoading, inAdmin, navigate]);
 
   useEffect(() => {
     if (inAdmin || showMaintenance) return;

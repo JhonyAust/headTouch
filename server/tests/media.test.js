@@ -4,7 +4,8 @@ const fs = require("node:fs/promises");
 const path = require("node:path");
 const mongoose = require("mongoose");
 const sharp = require("sharp");
-const { start, reset, stop, signedIn, createProduct } = require("./helpers");
+const { start, reset, stop, signedIn, createProduct, request } = require("./helpers");
+const { clearStoreCache } = require("../src/core/storeCache");
 const { UPLOAD_DIR } = require("../src/storage/drivers");
 
 const picture = () => sharp({ create: { width: 2000, height: 1000, channels: 3, background: "#EE751A" } }).png().toBuffer();
@@ -43,4 +44,19 @@ test("saving other fields leaves the stored photo addresses alone", async () => 
   const saved = await mongoose.connection.db.collection("products").findOne({ _id: product._id });
   assert.equal(saved.totalStock, 7);
   assert.deepEqual(saved.images, ["https://old.example/a.png"]);
+});
+
+test("a banner can carry a phone version, set and removed by admins only", async () => {
+  const { agent: admin } = await signedIn(app, "boss", "admin");
+  const { agent: customer } = await signedIn(app, "shopper");
+  const { body } = await admin.post("/api/common/feature/add").send({ image: "https://media.test/a-full.webp" }).expect(201);
+  const path = `/api/common/feature/edit/${body.data._id}`;
+  await request(app).put(path).send({ mobileImage: "https://media.test/p-full.webp" }).expect(401);
+  await customer.put(path).send({ mobileImage: "https://media.test/p-full.webp" }).expect(403);
+  await admin.put(path).send({ mobileImage: "https://media.test/p-full.webp" }).expect(200);
+  clearStoreCache();
+  const listed = (await request(app).get("/api/common/feature/get").expect(200)).body.data[0];
+  assert.equal(listed.mobileImage, "https://media.test/p-full.webp");
+  await admin.put(path).send({ mobileImage: "" }).expect(200);
+  await admin.put("/api/common/feature/edit/000000000000000000000000").send({ mobileImage: "" }).expect(404);
 });
