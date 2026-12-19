@@ -12,7 +12,7 @@ const extraInfo = [
   ["Perfect For", "Everyday wear, cricket matches, rallies, or just repping your roots"],
 ];
 const shippingFacts = [...shippingOptions.map(({ label, price }) => [label, taka(price)]), ["Delivery Time", "2–4 business days"]];
-const guarantees = ["All products are quality-checked before dispatch", "Easy return within 24 hours for damaged products"];
+const guarantees = ["All products are quality-checked before dispatch", "Easy returns within 7 days of delivery"];
 
 function Description({ product, isLoading }) {
   if (!product.description) {
