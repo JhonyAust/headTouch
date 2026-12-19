@@ -24,6 +24,8 @@
     </style>
 
     <!-- Asks for the products while the app is still downloading (used by src/services/baseQuery.js) -->
+    <link rel="preconnect" href="https://media.headtouchbd.com" />
+    <link rel="dns-prefetch" href="https://media.headtouchbd.com" />
     <script>
       window.__early = {};
       if (!/^\/(admin|reset-password)/.test(location.pathname)) {
@@ -33,6 +35,25 @@
           });
           window.__early[url].catch(function () {});
         });
+        // On the homepage, start downloading the first banner now instead of after the app has loaded.
+        if (location.pathname === "/") {
+          window.__early["/api/common/feature/get"].then(function (answer) {
+            var phone = window.matchMedia("(max-width: 767px)").matches;
+            var list = (answer && answer.data) || [];
+            for (var i = 0; i < list.length; i++) {
+              var src = phone && list[i].mobileImage ? list[i].mobileImage : list[i].image;
+              if (src && src.indexOf("res.cloudinary.com") < 0) {
+                var link = document.createElement("link");
+                link.rel = "preload";
+                link.as = "image";
+                link.href = src;
+                link.setAttribute("fetchpriority", "high");
+                document.head.appendChild(link);
+                return;
+              }
+            }
+          }).catch(function () {});
+        }
       }
     </script>
 
