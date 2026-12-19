@@ -2,22 +2,46 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>HeadTouch</title>
+    <meta name="description" content="HeadTouch is a Bangladeshi cap brand. Shop new arrivals and best sellers with cash on delivery across Bangladesh." />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preconnect" href="%VITE_API_BASE_URL%" crossorigin />
 
-    <!-- ✅ Meta Pixel Code -->
+    <style>
+      body { margin: 0; }
+      .shell-bar { display: flex; align-items: center; justify-content: center; height: 64px; padding: 0 24px; }
+      .shell-bar img { width: 128px; height: 40px; }
+      .shell-hero { height: 250px; background: #f1f5f9; }
+      @media (min-width: 768px) {
+        .shell-bar { justify-content: flex-start; margin-bottom: 65px; }
+        .shell-bar img { width: 160px; height: 48px; }
+        .shell-hero { height: 600px; }
+      }
+    </style>
+
+    <!-- Asks for the products while the app is still downloading (used by src/services/baseQuery.js) -->
+    <script>
+      window.__early = {};
+      if (!/^\/(admin|reset-password)/.test(location.pathname)) {
+        ["/api/shop/products/get?sortBy=newest", "/api/common/feature/get"].forEach(function (url) {
+          window.__early[url] = fetch(url, { credentials: "omit" }).then(function (response) {
+            return response.ok ? response.json() : null;
+          });
+          window.__early[url].catch(function () {});
+        });
+      }
+    </script>
+
+    <!-- Meta Pixel -->
     <script>
       !(function (f, b, e, v, n, t, s) {
         if (f.fbq) return;
         n = f.fbq = function () {
-          n.callMethod
-            ? n.callMethod.apply(n, arguments)
-            : n.queue.push(arguments);
+          n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
         };
         if (!f._fbq) f._fbq = n;
         n.push = n;
@@ -29,31 +53,26 @@
         t.src = v;
         s = b.getElementsByTagName(e)[0];
         s.parentNode.insertBefore(t, s);
-      })(
-        window,
-        document,
-        "script",
-        "https://connect.facebook.net/en_US/fbevents.js"
-      );
+      })(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
       fbq("init", "1991426034920878");
       fbq("track", "PageView");
     </script>
-    <!-- ✅ End Meta Pixel Code -->
   </head>
-
   <body>
-    <div id="root"></div>
-
-    <!-- ✅ Move noscript to body -->
+    <!-- Painted before any script runs, then replaced by the app. Same sizes as Header.jsx and HeroSlider.jsx. -->
+    <div id="root">
+      <div id="shell" hidden>
+        <div class="shell-bar"><img src="/src/assets/logo.webp" alt="HeadTouch" width="160" height="48" /></div>
+        <div class="shell-hero"></div>
+      </div>
+    </div>
+    <script>
+      if (/^\/(shop|$)/.test(location.pathname)) document.getElementById("shell").hidden = false;
+      if (!/^\/(shop\/home|$)/.test(location.pathname)) document.querySelector(".shell-hero").remove();
+    </script>
     <noscript>
-      <img
-        height="1"
-        width="1"
-        style="display:none"
-        src="https://www.facebook.com/tr?id=1991426034920878&ev=PageView&noscript=1"
-      />
+      <img height="1" width="1" style="display: none" alt="" src="https://www.facebook.com/tr?id=1991426034920878&ev=PageView&noscript=1" />
     </noscript>
-
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

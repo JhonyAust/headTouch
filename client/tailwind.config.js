@@ -1,10 +1,9 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
     darkMode: ["class"],
+    future: { hoverOnlyWhenSupported: true }, // no stuck hover colours after a tap on phones
     content: [
-        './pages/**/*.{js,jsx}',
-        './components/**/*.{js,jsx}',
-        './app/**/*.{js,jsx}',
+        './index.html',
         './src/**/*.{js,ts,jsx,tsx}',
     ],
     prefix: "",
@@ -52,14 +51,11 @@ module.exports = {
                     foreground: "hsl(var(--card-foreground))",
                 },
                 ht_primary: '#EE751A',
+                // Near-black for text, as on large stores: easier to read than navy.
+                ink: '#0F1111',
                 ht_primary_hover: '#F29850',
                 ht_secondary: '#11224D',
                 ht_secondary_hover: '#1a3473',
-                ds_orange: '#EE751A',
-                ds_orange_hover: '#F29850',
-                ds_gray: '#3F4955',
-                ds_gray_hover: '#363e47',
-
             },
             borderRadius: {
                 lg: "var(--radius)",
@@ -75,18 +71,13 @@ module.exports = {
                     from: { height: "var(--radix-accordion-content-height)" },
                     to: { height: "0" },
                 },
-                shimmer: {
-                '0%': { backgroundPosition: '200% 0' },
-                '100%': { backgroundPosition: '-200% 0' },
-                },
             },
             animation: {
                 "accordion-down": "accordion-down 0.2s ease-out",
                 "accordion-up": "accordion-up 0.2s ease-out",
-                shimmer: "shimmer 3s linear infinite",
             },
             fontFamily: {
-                sans: ['Poppins', 'sans-serif'],
+                sans: ['"Inter Variable"', 'Inter', 'Taka', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
             },
 
         },
