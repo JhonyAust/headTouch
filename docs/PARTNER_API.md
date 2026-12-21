@@ -120,12 +120,29 @@ Payment is cash on delivery; HeadTouch delivers the order.
 | `429` | Too many requests. |
 | `503` | `STORE_CLOSED`: HeadTouch is in maintenance mode. Products can still be read. |
 
+### `POST /orders/:id/cancel`
+
+Cancels an order the customer no longer wants, while it is still `pending` (not yet confirmed by
+HeadTouch). Its caps go straight back into HeadTouch stock. Cancelling twice is harmless. Once
+HeadTouch has confirmed the order, this answers `400`; ask HeadTouch to cancel it instead.
+
 ### `GET /orders/:id` and `GET /orders?externalId=SP-10045`
 
 The order in the same shape as above, with its current `status`:
 `pending` → `confirmed` → `inProcess` → `inShipping` → `delivered` (or `rejected`, shown as
 "Cancelled"). A partner can only read its own orders. Check every few minutes (or when the customer
 opens their order page) to show the latest status.
+
+## Stock
+
+Stock is kept only in HeadTouch. The partner never stores its own count:
+
+- `GET /products` always returns the current stock. Show "Only N left" or "Sold out" from it, and
+  re-read before checkout.
+- Placing an order takes the stock at once, for every item or for none.
+- When HeadTouch rejects an order (or the partner cancels a pending one), its caps return to stock.
+  Reopening a rejected order takes them again, if enough are left.
+- Stock changes made in the HeadTouch admin apply to the partner immediately.
 
 ## Example (Node.js, on the partner's server)
 

@@ -123,6 +123,14 @@ router.post("/orders", handle(async (req, res) => {
   res.status(201).json({ success: true, data: orderOut(order.toObject ? order.toObject() : order) });
 }));
 
+// The partner's customer cancels before HeadTouch has confirmed the order. The caps go back in stock.
+router.post("/orders/:id/cancel", handle(async (req, res) => {
+  const mine = await Order.findOne({ _id: id(req.params.id, "Order"), channel: req.partner }).select("_id").lean();
+  if (!mine) throw notFound("Order not found");
+  const { order } = await orders.updateStatus(String(mine._id), "rejected", { only: ["pending", "rejected"] });
+  res.json({ success: true, data: orderOut(order) });
+}));
+
 router.get("/orders", handle(async (req, res) => {
   const externalId = text(req.query.externalId, { field: "externalId", required: true, max: 100 });
   const order = await Order.findOne({ channel: req.partner, externalId }).lean();

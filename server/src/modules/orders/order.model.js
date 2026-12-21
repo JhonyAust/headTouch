@@ -33,6 +33,8 @@ const OrderSchema = new mongoose.Schema({
     channel: String,
     // The partner's own order number, so a repeated request never creates a second order.
     externalId: String,
+    // True while the items of a rejected order are back in stock. Older rejected orders never had this.
+    stockReturned: Boolean,
 }, { timestamps: true });
 
 OrderSchema.index({ channel: 1, externalId: 1 }, { unique: true, partialFilterExpression: { externalId: { $type: "string" } } });

@@ -134,13 +134,45 @@ async function getOrder(orderId, ownerId) {
   return order;
 }
 
-async function updateStatus(orderId, orderStatus) {
+/**
+ * Changing the status keeps stock right: rejecting an order puts its caps back in stock, and
+ * reopening a rejected order takes them again (refused when there is not enough left).
+ * `only` limits which current statuses may change (used for partner cancellations).
+ */
+async function updateStatus(orderId, orderStatus, { only } = {}) {
   if (!STATUSES.includes(orderStatus)) throw badRequest("Choose an order status");
+  const current = await Order.findById(id(orderId, "Order")).lean();
+  if (!current) throw notFound("Order not found");
+  if (only && !only.includes(current.orderStatus)) throw badRequest(`This order is already ${current.orderStatus} and can no longer be changed this way`);
+  if (current.orderStatus === orderStatus) return { order: current, message: "Order status unchanged" };
+
+  const rejecting = orderStatus === "rejected";
+  // Orders rejected before stock was returned automatically never gave their stock back, so reopening them takes nothing.
+  const reopening = current.orderStatus === "rejected" && current.stockReturned === true;
+  const items = current.cartItems.map(({ productId, title, quantity }) => ({ productId, title, quantity }));
+  if (reopening) await takeStock(items); // throws "Not enough stock for …" without changing anything
+
   const delivered = orderStatus === "delivered";
-  const changes = { orderStatus, orderUpdateDate: new Date(), ...(delivered && { paymentStatus: "paid" }) };
-  const order = await Order.findByIdAndUpdate(id(orderId, "Order"), changes, { new: true }).lean();
-  if (!order) throw notFound("Order not found");
-  return { order, message: delivered ? "Order delivered and payment marked as paid" : "Order status updated" };
+  const changes = {
+    orderStatus,
+    orderUpdateDate: new Date(),
+    ...(delivered && { paymentStatus: "paid" }),
+    ...(rejecting ? { stockReturned: true } : current.orderStatus === "rejected" ? { stockReturned: false } : {}),
+  };
+  // Only changes the order if nobody else changed it meanwhile, so stock is never returned twice.
+  const order = await Order.findOneAndUpdate({ _id: current._id, orderStatus: current.orderStatus }, changes, { new: true }).lean();
+  if (!order) {
+    if (reopening) await returnStock(items);
+    throw new HttpError(409, "This order was just changed by someone else. Please reload it.");
+  }
+  if (rejecting) await returnStock(items);
+  if (rejecting || reopening) clearStoreCache();
+
+  const message = delivered ? "Order delivered and payment marked as paid"
+    : rejecting ? "Order rejected and its items returned to stock"
+    : reopening ? "Order reopened and its items taken from stock again"
+    : "Order status updated";
+  return { order, message };
 }
 
 module.exports = { createOrder, listByUser, listAll, getOrder, updateStatus, STATUSES, SHIPPING };

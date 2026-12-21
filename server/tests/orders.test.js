@@ -114,3 +114,29 @@ test("maintenance mode: only admins switch it, everyone can read it, and shopper
   await place(orderFor(product)).expect(201);
   await admin.put("/api/admin/settings/maintenance").send({ enabled: true, launchAt: "not a date" }).expect(400);
 });
+
+test("rejecting an order returns its stock; reopening takes it again, once, and only if there is enough", async () => {
+  const product = await createProduct(); // 5 in stock
+  const { agent: admin } = await signedIn(app, "boss", "admin");
+  const id = (await place(orderFor(product)).expect(201)).body.data._id; // takes 2 -> 3
+  const stock = async () => (await Product.findById(product._id)).totalStock;
+
+  await admin.put(`/api/admin/orders/update/${id}`).send({ orderStatus: "rejected" }).expect(200);
+  assert.equal(await stock(), 5);
+  await admin.put(`/api/admin/orders/update/${id}`).send({ orderStatus: "rejected" }).expect(200);
+  assert.equal(await stock(), 5, "rejecting twice returns stock once");
+
+  await admin.put(`/api/admin/orders/update/${id}`).send({ orderStatus: "confirmed" }).expect(200);
+  assert.equal(await stock(), 3);
+
+  await admin.put(`/api/admin/orders/update/${id}`).send({ orderStatus: "rejected" }).expect(200);
+  await Product.updateOne({ _id: product._id }, { totalStock: 1 }); // sold elsewhere meanwhile
+  await admin.put(`/api/admin/orders/update/${id}`).send({ orderStatus: "confirmed" }).expect(400);
+  assert.equal(await stock(), 1, "a refused reopen changes nothing");
+  assert.equal((await Order.findById(id)).orderStatus, "rejected");
+
+  // an order rejected before this change never returned stock, so reopening it takes nothing
+  const old = await Order.create({ cartItems: [{ productId: String(product._id), title: "Old", price: "400", quantity: 1 }], addressInfo: ADDRESS, orderStatus: "rejected", totalAmount: 480, orderDate: new Date() });
+  await admin.put(`/api/admin/orders/update/${old._id}`).send({ orderStatus: "confirmed" }).expect(200);
+  assert.equal(await stock(), 1);
+});

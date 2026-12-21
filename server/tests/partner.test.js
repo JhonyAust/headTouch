@@ -98,3 +98,22 @@ test("partner orders pause during maintenance", async () => {
   assert.equal(closed.body.code, "STORE_CLOSED");
   await api("get", "/products").expect(200);
 });
+
+test("a partner can cancel a pending order, which returns the stock, but not one HeadTouch has confirmed", async () => {
+  const product = await createProduct();
+  const first = (await api("post", "/orders").send(orderBody(product)).expect(201)).body.data.id;
+  assert.equal((await Product.findById(product._id)).totalStock, 3);
+  const cancelled = await api("post", `/orders/${first}/cancel`).expect(200);
+  assert.equal(cancelled.body.data.statusLabel, "Cancelled");
+  assert.equal((await Product.findById(product._id)).totalStock, 5);
+  await api("post", `/orders/${first}/cancel`).expect(200); // cancelling again changes nothing
+  assert.equal((await Product.findById(product._id)).totalStock, 5);
+
+  const made = await api("post", "/orders").send(orderBody(product, { externalId: "SP-2" }));
+  assert.equal(made.status, 201, JSON.stringify(made.body));
+  const second = made.body.data.id;
+  const { agent } = await signedIn(app, "boss", "admin");
+  await agent.put(`/api/admin/orders/update/${second}`).send({ orderStatus: "confirmed" }).expect(200);
+  await api("post", `/orders/${second}/cancel`).expect(400);
+  await api("post", `/orders/${second}/cancel`, OTHER).expect(404);
+});

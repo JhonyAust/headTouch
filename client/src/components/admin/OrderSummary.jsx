@@ -61,6 +61,12 @@ function StatusForm({ order }) {
       {status === "delivered" && (
         <p className="mt-3 flex items-start gap-2 text-sm text-green-800"><Info className="mt-0.5 h-4 w-4 shrink-0" /> The payment will also be marked as paid.</p>
       )}
+      {status === "rejected" && (
+        <p className="mt-3 flex items-start gap-2 text-sm text-amber-800"><Info className="mt-0.5 h-4 w-4 shrink-0" /> The items in this order go back into stock.</p>
+      )}
+      {status && status !== "rejected" && order.orderStatus === "rejected" && order.stockReturned && (
+        <p className="mt-3 flex items-start gap-2 text-sm text-amber-800"><Info className="mt-0.5 h-4 w-4 shrink-0" /> Reopening takes the items from stock again.</p>
+      )}
     </form>
   );
 }
