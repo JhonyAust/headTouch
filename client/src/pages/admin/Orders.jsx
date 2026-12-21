@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { CheckCircle, Clock, Eye, ShoppingCart, Wallet } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
+import ChannelBadge from "@/components/admin/ChannelBadge";
 import OrderSummary from "@/components/admin/OrderSummary";
 import { DataState, EmptyState, FilterTabs, PageHeader, Pagination, SearchField, Section, StatCard, StatGrid, usePagination } from "@/components/admin/ui";
 import StatusBadge from "@/components/common/StatusBadge";
@@ -13,8 +14,13 @@ import { useGetAdminOrdersQuery } from "@/services/adminApi";
 
 const NO_ORDERS = [];
 const OPEN_STATUSES = ["pending", "confirmed"];
-const searchText = (order) => `${order._id} ${order.addressInfo?.name} ${order.addressInfo?.phone} ${order.addressInfo?.city}`.toLowerCase();
-const OrderLink = ({ order }) => <Link to={`/admin/orders/${order._id}`} className="font-mono text-sm font-semibold text-ink hover:underline">#{shortId(order._id)}</Link>;
+const searchText = (order) => `${order._id} ${order.channel || ""} ${order.externalId || ""} ${order.addressInfo?.name} ${order.addressInfo?.phone} ${order.addressInfo?.city}`.toLowerCase();
+const OrderLink = ({ order }) => (
+  <span className="inline-flex items-center gap-2">
+    <Link to={`/admin/orders/${order._id}`} className="font-mono text-sm font-semibold text-ink hover:underline">#{shortId(order._id)}</Link>
+    <ChannelBadge order={order} />
+  </span>
+);
 
 export default function Orders() {
   const query = useGetAdminOrdersQuery(undefined, { refetchOnMountOrArgChange: 30 });

@@ -35,6 +35,13 @@ const missingR2 = Object.entries({
   .filter(([, value]) => !value)
   .map(([key]) => key);
 
+/** "sperolife=<secret>,shop2=<secret>". Keys shorter than 32 characters are ignored as unsafe. */
+const partnerKeys = (process.env.PARTNER_KEYS || "")
+  .split(",")
+  .map((entry) => entry.trim().split("="))
+  .filter(([name, key]) => /^[a-z0-9-]{2,30}$/.test(name || "") && (key || "").length >= 32)
+  .map(([name, key]) => ({ name, key }));
+
 module.exports = {
   isProd,
   isTest,
@@ -60,4 +67,5 @@ module.exports = {
   r2,
   missingR2,
   maxUploadMb: Number(process.env.MAX_UPLOAD_MB) || 12,
+  partnerKeys,
 };

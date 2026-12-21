@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Calendar, CreditCard, Info, MapPin, Package, Phone, Tag, User, Wallet } from "lucide-react";
 import SmartImage from "@/components/common/SmartImage";
+import ChannelBadge from "./ChannelBadge";
 import StatusBadge from "@/components/common/StatusBadge";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -73,6 +74,7 @@ export default function OrderSummary({ order }) {
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         <Fact icon={Package} label="Order Status"><StatusBadge status={order.orderStatus} /></Fact>
         <Fact icon={Wallet} label="Total Amount">{taka(order.totalAmount)}</Fact>
+        {order.channel && <Fact icon={Package} label="Placed On"><span className="flex flex-wrap items-center gap-2"><ChannelBadge order={order} /> {order.externalId && <span className="font-mono text-xs text-gray-600">{order.externalId}</span>}</span></Fact>}
         <Fact icon={Calendar} label="Order Date">{formatDate(order.orderDate)}</Fact>
         <Fact icon={CreditCard} label="Payment Method">{paymentLabel(order.paymentMethod)}</Fact>
         <Fact icon={CreditCard} label="Payment Status"><span className={`capitalize ${order.paymentStatus === "paid" ? "text-green-700" : "text-amber-700"}`}>{order.paymentStatus}</span></Fact>

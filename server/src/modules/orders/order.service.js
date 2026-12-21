@@ -72,10 +72,14 @@ async function takeStock(items) {
   }
 }
 
-async function createOrder(user, body) {
+/**
+ * `partner` is set for orders from a partner site: { channel, externalId }. Partners do not use
+ * coupons, and may leave out the total (it is then calculated here; when sent, it must match).
+ */
+async function createOrder(user, body, partner) {
   const addressInfo = readAddress(body.addressInfo);
   const cartItems = await priceItems(body.cartItems);
-  const coupon = body.couponCode ? await findValid(body.couponCode) : null;
+  const coupon = body.couponCode && !partner ? await findValid(body.couponCode) : null;
   const shipping = SHIPPING[body.shippingType] ?? SHIPPING.inside;
 
   const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
@@ -83,7 +87,8 @@ async function createOrder(user, body) {
   const totalAmount = money(subtotal + shipping - discountAmount);
 
   // A shopper must never be charged a total they did not see.
-  if (Math.abs(number(body.totalAmount, { field: "Total" }) - totalAmount) > 1) {
+  const checkTotal = !partner || (body.totalAmount !== undefined && body.totalAmount !== null);
+  if (checkTotal && Math.abs(number(body.totalAmount, { field: "Total" }) - totalAmount) > 1) {
     throw new HttpError(409, "Prices have changed since you added these items. Please check the new total and order again.", {
       code: "PRICE_CHANGED",
       items: cartItems.map(({ productId, title, image, price }) => ({ productId, title, image, price, salePrice: 0 })),
@@ -108,6 +113,7 @@ async function createOrder(user, body) {
       totalAmount,
       orderDate: now,
       orderUpdateDate: now,
+      ...(partner && { channel: partner.channel, externalId: partner.externalId }),
     });
   } catch (error) {
     await returnStock(cartItems);
@@ -137,4 +143,4 @@ async function updateStatus(orderId, orderStatus) {
   return { order, message: delivered ? "Order delivered and payment marked as paid" : "Order status updated" };
 }
 
-module.exports = { createOrder, listByUser, listAll, getOrder, updateStatus };
+module.exports = { createOrder, listByUser, listAll, getOrder, updateStatus, STATUSES, SHIPPING };

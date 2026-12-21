@@ -29,6 +29,12 @@ const OrderSchema = new mongoose.Schema({
     totalAmount: Number,
     orderDate: Date,
     orderUpdateDate: Date,
+    // Set only for orders placed by a partner site through the partner API (for example "sperolife").
+    channel: String,
+    // The partner's own order number, so a repeated request never creates a second order.
+    externalId: String,
 }, { timestamps: true });
+
+OrderSchema.index({ channel: 1, externalId: 1 }, { unique: true, partialFilterExpression: { externalId: { $type: "string" } } });
 
 module.exports = mongoose.model("Order", OrderSchema);

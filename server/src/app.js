@@ -74,6 +74,7 @@ function createApp() {
   app.use("/api/admin/orders", orders.admin);
   app.use("/api/admin/users", require("./modules/users/user.routes"));
   app.use("/api/admin/settings", settings.admin);
+  app.use("/api/partner/v1", require("./modules/partner/partner.routes"));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

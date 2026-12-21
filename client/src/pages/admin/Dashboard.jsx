@@ -5,6 +5,7 @@ import {
 import { Link } from "react-router-dom";
 import { RevenueChart, StatusBreakdown } from "@/components/admin/charts";
 import { DataState, EmptyState, FilterTabs, Section, StatCard, StatGrid } from "@/components/admin/ui";
+import ChannelBadge from "@/components/admin/ChannelBadge";
 import SmartImage from "@/components/common/SmartImage";
 import StatusBadge from "@/components/common/StatusBadge";
 import { LOW_STOCK, orderStatuses } from "@/config";
@@ -210,7 +211,7 @@ export default function Dashboard() {
                       </span>
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-medium text-gray-900">{order.addressInfo?.name || "Customer"}</span>
-                        <span className="text-xs text-gray-500">#{shortId(order._id)}, {formatDate(order.orderDate)}</span>
+                        <span className="flex items-center gap-1.5 text-xs text-gray-500">#{shortId(order._id)}, {formatDate(order.orderDate)} <ChannelBadge order={order} /></span>
                       </span>
                     </span>
                     <span className="flex shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-4">

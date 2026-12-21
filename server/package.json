@@ -4,7 +4,7 @@
   "description": "HeadTouch store API",
   "main": "server.js",
   "scripts": {
-    "test": "node --test tests/access.test.js tests/orders.test.js tests/media.test.js",
+    "test": "node --test --test-concurrency=1 tests/access.test.js tests/orders.test.js tests/media.test.js tests/partner.test.js",
     "start": "node server.js",
     "dev": "nodemon --watch server.js --watch src server.js"
   },
